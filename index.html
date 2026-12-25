@@ -67,25 +67,36 @@ const T = {
      next:'Continue to payment',badS:'The receiver number must be 8 to 20 digits.',rec:'Receiver',send:'ETB by Telebirr',copy:'Copy',copied:'Copied',
      txn:'Telebirr transaction number or message',ph:'Paste the transaction number or the whole Telebirr SMS',found:'Number found',confirm:'Submit payment',
      st:{pending:'Pending',paid:'Paid',rejected:'Rejected'}}};
-let lang = 'am', tab = 0, sel = null, step = 0, serial = '', cat = null;
+let lang = 'am', tab = 0, sel = null, step = 0, serial = '', cat = null, found = false;
 const $ = id => document.getElementById(id);
 const dur = m => m == 12 ? T[lang].y : m + ' ' + T[lang].m;
-const price = () => data.p[sel[0]][1][sel[1]];
-const title = () => `${data.p[sel[0]][0]} · ${dur(sel[1])}`;
+const eff = (k, m) => k == 'gsk' && serial.startsWith('2205') && data.p.gskes?.[1][m] ? 'gskes' : k;
+const price = () => data.p[eff(...sel)][1][sel[1]];
+const title = () => `${data.p[eff(...sel)][0]} · ${dur(sel[1])}`;
 function shop(t){
-  const keys = Object.keys(data.p);
+  const keys = Object.keys(data.p).filter(k => k != 'gskes' || !data.p.gsk);
   if (!keys.length) return `<div class="card">${t.open}</div>`;
-  if (!data.p[cat]) cat = keys[0];
+  if (!keys.includes(cat)) cat = keys[0];
   const [name, prices] = data.p[cat];
-  if (!sel || sel[0] != cat) sel = [cat, Object.keys(prices)[0]];
+  if (!sel || (!found && sel[0] != cat)) sel = [cat, Object.keys(prices)[0]];
   const am = lang == 'am';
+  if (found) return `<div class="card" style="display:flex;justify-content:space-between"><b>✓ ${t.rec} ${serial}</b>
+      <button style="text-decoration:underline" onclick="found=false;draw()">${am ? 'ቀይር' : 'Change'}</button></div>` +
+    keys.map(k => `<div class="box"><div class="head">${data.p[k][0]}</div>` +
+      Object.entries(data.p[k][1]).map(([m,p]) => {
+        const e = eff(k,m), up = e != k;
+        return `<button class="row ${sel[0]==k && sel[1]==m ? 'on':''}" onclick="sel=['${k}','${m}'];cat='${k}';draw()"><i></i>
+          <span>${dur(m)}${up ? '<br><small style="color:#b45309">⚠ ' + (am ? 'ለዚህ ሪሲቨር ዋጋ ይጨምራል' : 'The price is higher for this receiver') + '</small>' : ''}</span>
+          <span style="flex:none;text-align:right">${up ? `<del>${p.toLocaleString()} ${t.birr}</del><br>` : ''}<b>${data.p[e][1][m].toLocaleString()} ${t.birr}</b></span></button>`;
+      }).join('') + '</div>').join('');
   return `<div class="card"><b>${t.serial}</b><div class="find">
       <input class="field" id="top" inputmode="numeric" maxlength="20" value="${serial}" oninput="serial=this.value.trim().replace(/[^0-9]/g,'');$('saved').textContent=''">
-      <button onclick="if(serial)$('saved').textContent='✓ ${am ? 'ተቀምጧል' : 'Saved'}'">${am ? 'አስቀምጥ' : 'Save'}</button></div><small id="saved"></small></div>
+      <button onclick="found=/^[0-9]{8,20}$/.test(serial);draw();if(!found)$('saved').textContent=T[lang].badS">🔍 ${am ? 'ፈልግ' : 'Find'}</button></div><small id="saved">${serial ? '✓ ' + t.rec + ' ' + serial : ''}</small></div>
     <div class="tabs">${keys.map(k => `<button class="${k==cat?'on':''}" onclick="cat='${k}';draw()">${data.p[k][0]}</button>`).join('')}</div>
     <h2>${name}</h2><div class="grid">${Object.entries(prices).map(([m,p]) =>
       `<button class="opt ${sel[1]==m?'on':''}" onclick="sel=['${cat}','${m}'];draw()"><i>${sel[1]==m?'✓':''}</i><b>${dur(m)}</b>
-       <strong>${p.toLocaleString()}</strong><small>${Math.round(p/m).toLocaleString()} ${t.birr} / ${am ? 'በወር' : 'month'}</small></button>`).join('')}</div>`;
+       ${eff(cat,m) != cat ? `<del>${p.toLocaleString()}</del>` : ''}<strong>${data.p[eff(cat,m)][1][m].toLocaleString()}</strong>
+       <small>${eff(cat,m) != cat ? '<b style="color:#b45309">⚠ ' + (am ? 'ለሪሲቨርዎ ከፍ ያለ ዋጋ' : 'Higher price for your receiver') + '</b><br>' : ''}${Math.round(data.p[eff(cat,m)][1][m]/m).toLocaleString()} ${t.birr} / ${am ? 'በወር' : 'month'}</small></button>`).join('')}</div>`;
 }
 function list(rows, t){
   return rows.map(([id,name,m,p,st,exp]) =>
@@ -125,7 +136,7 @@ function open_(n){
 function count(){ const n = $('serial').value.length; $('count').textContent = n ? n : ''; }
 function next(){
   const v = $('serial').value.trim();
-  if (v && !/^\d{8,20}$/.test(v)) { $('err').textContent = T[lang].badS; return; }
+  if ((v || sel[0] == 'gsk') && !/^\d{8,20}$/.test(v)) { $('err').textContent = T[lang].badS; return; }
   serial = v; open_(2);
 }
 function copy(){
@@ -145,7 +156,7 @@ function check(){
   $('go').disabled = !x;
 }
 function send(){
-  tg.sendData(JSON.stringify({p:sel[0], m:Number(sel[1]), t:extract($('txn').value), s:serial}));
+  tg.sendData(JSON.stringify({p:eff(...sel), m:Number(sel[1]), t:extract($('txn').value), s:serial}));
 }
 draw();
 </script></body></html>
