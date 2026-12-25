@@ -47,7 +47,7 @@ nav .on{background:#d5f2fb;font-weight:700}
 .opt.on i{background:#d85a30;border-color:#d85a30;color:#fff}
 header img{height:38px;border-radius:50%;vertical-align:middle;margin-right:8px}
 </style></head><body>
-<header><span><img src="logo.png" alt="" onerror="this.remove()">Yesufvip1 <small>v3</small></span><span class="lang" id="lang"></span></header>
+<header><span><img src="logo.png" alt="" onerror="this.remove()">Yesufvip1 <small>v4</small></span><span class="lang" id="lang"></span></header>
 <main id="main"></main><div class="bar" id="bar"></div><nav id="nav"></nav>
 <div id="shade"><div id="sheet"></div></div>
 <script>
@@ -70,11 +70,11 @@ const T = {
 let lang = 'am', tab = 0, sel = null, step = 0, serial = '', cat = null, found = false;
 const $ = id => document.getElementById(id);
 const dur = m => m == 12 ? T[lang].y : m + ' ' + T[lang].m;
-const eff = (k, m) => k == 'gsk' && serial.startsWith('2205') && data.p.gskes?.[1][m] ? 'gskes' : k;
+const eff = (k, m) => serial.startsWith('2205') && data.p[k + 'es']?.[1][m] ? k + 'es' : k;
 const price = () => data.p[eff(...sel)][1][sel[1]];
 const title = () => `${data.p[eff(...sel)][0]} · ${dur(sel[1])}`;
 function shop(t){
-  const keys = Object.keys(data.p).filter(k => k != 'gskes' || !data.p.gsk);
+  const keys = Object.keys(data.p).filter(k => !(k.endsWith('es') && data.p[k.slice(0, -2)]));
   if (!keys.length) return `<div class="card">${t.open}</div>`;
   if (!keys.includes(cat)) cat = keys[0];
   const [name, prices] = data.p[cat];
