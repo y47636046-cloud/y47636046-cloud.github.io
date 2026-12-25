@@ -1,0 +1,67 @@
+<!doctype html><html lang="am"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yesufvip1</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;background:#f2f8fe;color:#162b4d;font-family:sans-serif;padding-bottom:80px}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #dbe6f0;font-weight:700}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.lang{border:1px solid #dbe6f0;border-radius:30px;background:#fff;padding:3px}
+.lang button,nav button{border-radius:30px;padding:6px 12px}
+.lang .on{background:#0b2f73;color:#fff}
+main{padding:0 16px}
+.card{background:#fff;border:1px solid #dbe6f0;border-radius:14px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.opt{border:2px solid #dbe6f0;border-radius:12px;padding:10px 14px;text-align:left}
+.opt small{display:block;color:#566b8a}
+.opt.on{border-color:#d85a30;background:#fbefea}
+.buy{width:100%;background:#d85a30;color:#fff;border-radius:10px;padding:14px;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #dbe6f0;padding:8px 0}
+nav button{flex:1;padding:6px 0;font-size:13px}
+nav .on{background:#d5f2fb;font-weight:700}
+</style></head><body>
+<header><span>⭐ Yesufvip1</span><span class="lang" id="lang"></span></header>
+<main id="main"></main><nav id="nav"></nav>
+<script>
+const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
+const q = new URLSearchParams(location.search).get('d');
+const data = q ? JSON.parse(new TextDecoder().decode(Uint8Array.from(
+  atob(q.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0)))) : {p:{}, o:[]};
+const T = {
+ am:{title:'VIP ሰርቨር',sub:'ለAndroid፣ Smart TV ወይም ሪሲቨር የማስነሻ ኮድ።',m:'ወር',y:'1 ዓመት',buy:'ግዛ',birr:'ብር',
+     nav:['ሱቅ','ምዝገባዎች','ትዕዛዞች','መለያ'],none:'ገና ምንም የለም።',exp:'የሚያበቃው',open:'ሱቁን ከቦቱ ቁልፍ ክፈት።',
+     st:{pending:'በመጠባበቅ ላይ',paid:'ተረጋግጧል',rejected:'ውድቅ'}},
+ en:{title:'VIP Server',sub:'Activation code for Android, Smart TV or receiver.',m:'months',y:'1 year',buy:'Buy',birr:'ETB',
+     nav:['Shop','Subscriptions','Orders','Account'],none:'Nothing yet.',exp:'Expires',open:'Open the shop from the bot button.',
+     st:{pending:'Pending',paid:'Paid',rejected:'Rejected'}}};
+let lang = 'am', tab = 0; const picked = {};
+const $ = id => document.getElementById(id);
+const dur = m => m == 12 ? T[lang].y : m + ' ' + T[lang].m;
+function shop(t){
+  const packs = Object.entries(data.p);
+  if (!packs.length) return `<p>${t.open}</p>`;
+  return `<h1>${t.title}</h1><p>${t.sub}</p>` + packs.map(([k,[name,prices]]) => {
+    const sel = picked[k] ??= Object.keys(prices)[0];
+    return `<div class="card"><b>${name}</b><div class="grid">` +
+      Object.entries(prices).map(([m,p]) =>
+        `<button class="opt ${m==sel?'on':''}" onclick="picked['${k}']='${m}';draw()"><b>${dur(m)}</b><small>${p.toLocaleString()} ${t.birr}</small></button>`).join('') +
+      `</div><button class="buy" onclick="buy('${k}')">${dur(sel)} ${t.buy} · ${prices[sel].toLocaleString()} ${t.birr}</button></div>`;
+  }).join('');
+}
+function list(rows, t){
+  return rows.map(([id,name,m,price,st,exp]) =>
+    `<div class="card"><b>#${id} ${name}</b><br>${dur(m)} · ${price} ${t.birr}<br>${t.st[st]}${exp ? `<br>${t.exp}: ${exp}` : ''}</div>`).join('') || `<p>${t.none}</p>`;
+}
+function draw(){
+  const t = T[lang], u = tg.initDataUnsafe.user || {};
+  $('lang').innerHTML = [['en','English'],['am','አማርኛ']].map(([k,n]) =>
+    `<button class="${k==lang?'on':''}" onclick="lang='${k}';draw()">${n}</button>`).join('');
+  $('nav').innerHTML = t.nav.map((n,i) => `<button class="${i==tab?'on':''}" onclick="tab=${i};draw()">${n}</button>`).join('');
+  if (tab == 0) $('main').innerHTML = shop(t);
+  else if (tab == 1) $('main').innerHTML = list(data.o.filter(r => r[4]=='paid'), t);
+  else if (tab == 2) $('main').innerHTML = list(data.o, t);
+  else { $('main').innerHTML = '<div class="card"><b id="name"></b><p id="uid"></p></div>';
+         $('name').textContent = u.first_name || ''; $('uid').textContent = u.id ? 'ID: ' + u.id : ''; }
+}
+function buy(k){ tg.sendData(JSON.stringify({p:k, m:Number(picked[k])})); }
+draw();
+</script></body></html>
