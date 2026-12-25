@@ -1,0 +1,130 @@
+<!doctype html><html lang="am"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yesufvip1</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f8fe;color:#162b4d;font-family:sans-serif;padding-bottom:140px}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #dbe6f0;font-weight:700}
+.lang{border:1px solid #dbe6f0;border-radius:30px;background:#fff;padding:3px}
+.lang button{border-radius:30px;padding:6px 12px}
+.lang .on{background:#0b2f73;color:#fff}
+main{padding:0 14px}
+.box{background:#fff;border:1px solid #dbe6f0;border-radius:12px;margin:14px 0;overflow:hidden}
+.head{background:#f6f9fd;padding:12px 16px;font-weight:700}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;border-top:1px solid #dbe6f0;text-align:left}
+.row i{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid #b9cbe0}
+.row.on{background:#e8f1fe}.row.on i{border:7px solid #0056d6}
+.row span{flex:1}
+.card{background:#fff;border:1px solid #dbe6f0;border-radius:12px;padding:16px;margin:14px 0}
+.big{width:100%;background:#0056d6;color:#fff;border-radius:10px;padding:15px;font-weight:700;margin-top:14px}
+.big:disabled{opacity:.45}
+.bar{position:fixed;left:0;right:0;bottom:58px;padding:0 14px 8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #dbe6f0;padding:8px 0}
+nav button{flex:1;border-radius:30px;padding:8px 0;font-size:13px}
+nav .on{background:#d5f2fb;font-weight:700}
+#shade{position:fixed;inset:0;background:#0b1f4499;display:none;align-items:flex-end;z-index:5}
+#sheet{width:100%;max-height:90vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;border-top:5px solid #22c3ea;padding:16px}
+.top{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eef2f7;padding-bottom:12px;margin-bottom:12px}
+.field{width:100%;padding:14px;border:1px solid #b9cbe0;border-radius:10px;background:#fff}
+.ok{background:#eafcf5;color:#047857;border-radius:10px;padding:12px}
+.pay{display:flex;justify-content:space-between;align-items:center;border:1px solid #0056d6;background:#e8f1fe;border-radius:12px;padding:14px}
+.pay b{font-size:22px;letter-spacing:1px}
+.copy{background:#fff;border:1px solid #dbe6f0;border-radius:8px;padding:8px 12px}
+.err{color:#c0392b;margin:6px 0 0}
+</style></head><body>
+<header><span>⚡ Yesufvip1</span><span class="lang" id="lang"></span></header>
+<main id="main"></main><div class="bar" id="bar"></div><nav id="nav"></nav>
+<div id="shade"><div id="sheet"></div></div>
+<script>
+const PHONE = '0947636046', OWNER = 'yesuf';
+const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
+const q = new URLSearchParams(location.search).get('d');
+const data = q ? JSON.parse(new TextDecoder().decode(Uint8Array.from(
+  atob(q.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0)))) : {p:{}, o:[]};
+const T = {
+ am:{m:'ወር',y:'1 ዓመት',birr:'ብር',buy:'ግዛ',nav:['ሱቅ','ምዝገባዎች','ትዕዛዞች','መለያ'],none:'ገና ምንም የለም።',exp:'የሚያበቃው',open:'ሱቁን ከቦቱ ቁልፍ ክፈት።',
+     s1:'ደረጃ 1 ከ2 · ዝርዝር',s2:'ደረጃ 2 ከ2 · ክፍያ',serial:'የሪሲቨር ሲሪያል ቁጥር',hint:'በሪሲቨርዎ Menu → System → About STB ላይ ያገኙታል። ሪሲቨር ከሌለዎት ባዶ ይተዉት።',
+     next:'ወደ ክፍያ ቀጥል',badS:'የሪሲቨር ቁጥሩ 8 እስከ 20 አሃዝ መሆን አለበት።',rec:'ሪሲቨር',send:'ብር በቴሌብር ይላኩ',copy:'ቅዳ',copied:'ተቀድቷል',
+     txn:'የቴሌብር የግብይት ቁጥር ወይም መልእክት',ph:'የግብይት ቁጥር ወይም ሙሉውን የቴሌብር መልእክት ይለጥፉ',found:'የተገኘ ቁጥር',confirm:'ክፍያውን ላክ',
+     st:{pending:'በመጠባበቅ ላይ',paid:'ተረጋግጧል',rejected:'ውድቅ'}},
+ en:{m:'months',y:'1 year',birr:'ETB',buy:'Buy',nav:['Shop','Subscriptions','Orders','Account'],none:'Nothing yet.',exp:'Expires',open:'Open the shop from the bot button.',
+     s1:'Step 1 of 2 · Details',s2:'Step 2 of 2 · Payment',serial:'Receiver serial number',hint:'See Menu → System → About STB. Leave empty if you have no receiver.',
+     next:'Continue to payment',badS:'The receiver number must be 8 to 20 digits.',rec:'Receiver',send:'ETB by Telebirr',copy:'Copy',copied:'Copied',
+     txn:'Telebirr transaction number or message',ph:'Paste the transaction number or the whole Telebirr SMS',found:'Number found',confirm:'Submit payment',
+     st:{pending:'Pending',paid:'Paid',rejected:'Rejected'}}};
+let lang = 'am', tab = 0, sel = null, step = 0, serial = '';
+const $ = id => document.getElementById(id);
+const dur = m => m == 12 ? T[lang].y : m + ' ' + T[lang].m;
+const price = () => data.p[sel[0]][1][sel[1]];
+const title = () => `${data.p[sel[0]][0]} · ${dur(sel[1])}`;
+function shop(t){
+  const packs = Object.entries(data.p);
+  if (!packs.length) return `<div class="card">${t.open}</div>`;
+  return packs.map(([k,[name,prices]]) => `<div class="box"><div class="head">${name}</div>` +
+    Object.entries(prices).map(([m,p]) =>
+      `<button class="row ${sel && sel[0]==k && sel[1]==m ? 'on':''}" onclick="sel=['${k}','${m}'];draw()"><i></i><span>${dur(m)}</span><b>${p.toLocaleString()} ${t.birr}</b></button>`).join('') +
+    '</div>').join('');
+}
+function list(rows, t){
+  return rows.map(([id,name,m,p,st,exp]) =>
+    `<div class="card"><b>#${id} ${name}</b><br>${dur(m)} · ${p} ${t.birr}<br>${t.st[st]}${exp ? `<br>${t.exp}: ${exp}` : ''}</div>`).join('') || `<div class="card">${t.none}</div>`;
+}
+function draw(){
+  const t = T[lang], u = tg.initDataUnsafe.user || {};
+  $('lang').innerHTML = [['en','English'],['am','አማርኛ']].map(([k,n]) =>
+    `<button class="${k==lang?'on':''}" onclick="lang='${k}';draw()">${n}</button>`).join('');
+  $('nav').innerHTML = t.nav.map((n,i) => `<button class="${i==tab?'on':''}" onclick="tab=${i};draw()">${n}</button>`).join('');
+  $('bar').innerHTML = tab == 0 && sel ? `<button class="big" onclick="open_(1)">${title()} ${t.buy} · ${price().toLocaleString()} ${t.birr}</button>` : '';
+  if (tab == 0) $('main').innerHTML = shop(t);
+  else if (tab == 1) $('main').innerHTML = list(data.o.filter(r => r[4]=='paid'), t);
+  else if (tab == 2) $('main').innerHTML = list(data.o, t);
+  else { $('main').innerHTML = '<div class="card"><b id="name"></b><p id="uid"></p></div>';
+         $('name').textContent = u.first_name || ''; $('uid').textContent = u.id ? 'ID: ' + u.id : ''; }
+}
+function open_(n){
+  step = n; const t = T[lang];
+  $('shade').style.display = n ? 'flex' : 'none';
+  if (!n) return;
+  const top = `<div class="top"><div><small>${n==1?t.s1:t.s2}</small><h3 style="margin:4px 0">${title()}</h3><b>${price().toLocaleString()} ${t.birr}</b></div><button onclick="open_(0)">✕</button></div>`;
+  if (n == 1) {
+    $('sheet').innerHTML = top + `<b>${t.serial}</b><p><input class="field" id="serial" inputmode="numeric" maxlength="20" oninput="count()"></p>
+      <small>${t.hint}</small> <small id="count"></small><p class="err" id="err"></p><button class="big" onclick="next()">${t.next}</button>`;
+    $('serial').value = serial; count();
+  } else {
+    $('sheet').innerHTML = top + (serial ? `<div class="ok">✓ ${t.rec}: <b>${serial}</b></div>` : '') +
+      `<h4>1 · ${price().toLocaleString()} ${t.send}</h4>
+      <div class="pay"><div>${OWNER} · Telebirr<br><b>${PHONE}</b></div><button class="copy" id="cp" onclick="copy()">${t.copy}</button></div>
+      <h4>2 · ${t.txn}</h4><textarea class="field" id="txn" rows="3" placeholder="${t.ph}" oninput="check()"></textarea>
+      <small id="found"></small><button class="big" id="go" disabled onclick="send()">${t.confirm}</button>
+      <button style="width:100%;padding:12px" onclick="open_(1)">←</button>`;
+  }
+}
+function count(){ const n = $('serial').value.length; $('count').textContent = n ? n : ''; }
+function next(){
+  const v = $('serial').value.trim();
+  if (v && !/^\d{8,20}$/.test(v)) { $('err').textContent = T[lang].badS; return; }
+  serial = v; open_(2);
+}
+function copy(){
+  const done = () => $('cp').textContent = T[lang].copied;
+  navigator.clipboard?.writeText(PHONE).then(done).catch(() => {});
+}
+function extract(text){
+  const s = text.trim();
+  if (/^[A-Za-z0-9]{8,15}$/.test(s)) return s.toUpperCase();
+  const m = s.match(/(?:transaction\s*(?:number|no\.?|id)\s*(?:is)?|receipt\/)\s*:?\s*([A-Za-z0-9]{8,15})/i)
+         || s.match(/\b(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\d)[A-Z0-9]{10}\b/);
+  return m ? (m[1] || m[0]).toUpperCase() : '';
+}
+function check(){
+  const x = extract($('txn').value);
+  $('found').textContent = x ? `${T[lang].found}: ${x}` : '';
+  $('go').disabled = !x;
+}
+function send(){
+  tg.sendData(JSON.stringify({p:sel[0], m:Number(sel[1]), t:extract($('txn').value), s:serial}));
+}
+draw();
+</script></body></html>
