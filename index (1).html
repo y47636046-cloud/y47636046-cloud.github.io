@@ -33,8 +33,21 @@ nav .on{background:#d5f2fb;font-weight:700}
 .pay b{font-size:22px;letter-spacing:1px}
 .copy{background:#fff;border:1px solid #dbe6f0;border-radius:8px;padding:8px 12px}
 .err{color:#c0392b;margin:6px 0 0}
+.find{display:flex;gap:10px;margin-top:10px}.find .field{flex:1;min-width:0}
+.find button,.tabs .on,.big{background:#d85a30;color:#fff}
+.find button{border-radius:10px;padding:0 18px;font-weight:700}
+.tabs{display:flex;gap:10px;overflow-x:auto;padding:2px 0}
+.tabs button{flex:none;border:1px solid #b9cbe0;border-radius:30px;background:#fff;padding:12px 20px;font-weight:700}
+.tabs .on{border-color:#d85a30}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.opt{position:relative;text-align:left;background:#fff;border:2px solid #dbe6f0;border-radius:14px;padding:16px}
+.opt.on{border-color:#d85a30;background:#fbefea}
+.opt strong{display:block;font-size:26px;margin:14px 0 4px}
+.opt i{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;border:2px solid #b9cbe0;font-style:normal;text-align:center;line-height:20px}
+.opt.on i{background:#d85a30;border-color:#d85a30;color:#fff}
+header img{height:38px;border-radius:50%;vertical-align:middle;margin-right:8px}
 </style></head><body>
-<header><span>⚡ Yesufvip1</span><span class="lang" id="lang"></span></header>
+<header><span><img src="logo.png" alt="" onerror="this.remove()">Yesufvip1</span><span class="lang" id="lang"></span></header>
 <main id="main"></main><div class="bar" id="bar"></div><nav id="nav"></nav>
 <div id="shade"><div id="sheet"></div></div>
 <script>
@@ -54,18 +67,36 @@ const T = {
      next:'Continue to payment',badS:'The receiver number must be 8 to 20 digits.',rec:'Receiver',send:'ETB by Telebirr',copy:'Copy',copied:'Copied',
      txn:'Telebirr transaction number or message',ph:'Paste the transaction number or the whole Telebirr SMS',found:'Number found',confirm:'Submit payment',
      st:{pending:'Pending',paid:'Paid',rejected:'Rejected'}}};
-let lang = 'am', tab = 0, sel = null, step = 0, serial = '';
+let lang = 'am', tab = 0, sel = null, step = 0, serial = '', cat = null, found = false;
 const $ = id => document.getElementById(id);
 const dur = m => m == 12 ? T[lang].y : m + ' ' + T[lang].m;
-const price = () => data.p[sel[0]][1][sel[1]];
-const title = () => `${data.p[sel[0]][0]} · ${dur(sel[1])}`;
+const eff = (k, m) => k == 'gsk' && serial.startsWith('2205') && data.p.gskes?.[1][m] ? 'gskes' : k;
+const price = () => data.p[eff(...sel)][1][sel[1]];
+const title = () => `${data.p[eff(...sel)][0]} · ${dur(sel[1])}`;
 function shop(t){
-  const packs = Object.entries(data.p);
-  if (!packs.length) return `<div class="card">${t.open}</div>`;
-  return packs.map(([k,[name,prices]]) => `<div class="box"><div class="head">${name}</div>` +
-    Object.entries(prices).map(([m,p]) =>
-      `<button class="row ${sel && sel[0]==k && sel[1]==m ? 'on':''}" onclick="sel=['${k}','${m}'];draw()"><i></i><span>${dur(m)}</span><b>${p.toLocaleString()} ${t.birr}</b></button>`).join('') +
-    '</div>').join('');
+  const keys = Object.keys(data.p).filter(k => k != 'gskes' || !data.p.gsk);
+  if (!keys.length) return `<div class="card">${t.open}</div>`;
+  if (!keys.includes(cat)) cat = keys[0];
+  const [name, prices] = data.p[cat];
+  if (!sel || (!found && sel[0] != cat)) sel = [cat, Object.keys(prices)[0]];
+  const am = lang == 'am';
+  if (found) return `<div class="card" style="display:flex;justify-content:space-between"><b>✓ ${t.rec} ${serial}</b>
+      <button style="text-decoration:underline" onclick="found=false;draw()">${am ? 'ቀይር' : 'Change'}</button></div>` +
+    keys.map(k => `<div class="box"><div class="head">${data.p[k][0]}</div>` +
+      Object.entries(data.p[k][1]).map(([m,p]) => {
+        const e = eff(k,m), up = e != k;
+        return `<button class="row ${sel[0]==k && sel[1]==m ? 'on':''}" onclick="sel=['${k}','${m}'];cat='${k}';draw()"><i></i>
+          <span>${dur(m)}${up ? '<br><small style="color:#b45309">⚠ ' + (am ? 'ለዚህ ሪሲቨር ዋጋ ይጨምራል' : 'The price is higher for this receiver') + '</small>' : ''}</span>
+          <span style="flex:none;text-align:right">${up ? `<del>${p.toLocaleString()} ${t.birr}</del><br>` : ''}<b>${data.p[e][1][m].toLocaleString()} ${t.birr}</b></span></button>`;
+      }).join('') + '</div>').join('');
+  return `<div class="card"><b>${t.serial}</b><div class="find">
+      <input class="field" id="top" inputmode="numeric" maxlength="20" value="${serial}" oninput="serial=this.value.trim().replace(/[^0-9]/g,'');$('saved').textContent=''">
+      <button onclick="found=/^[0-9]{8,20}$/.test(serial);draw();if(!found)$('saved').textContent=T[lang].badS">🔍 ${am ? 'ፈልግ' : 'Find'}</button></div><small id="saved">${serial ? '✓ ' + t.rec + ' ' + serial : ''}</small></div>
+    <div class="tabs">${keys.map(k => `<button class="${k==cat?'on':''}" onclick="cat='${k}';draw()">${data.p[k][0]}</button>`).join('')}</div>
+    <h2>${name}</h2><div class="grid">${Object.entries(prices).map(([m,p]) =>
+      `<button class="opt ${sel[1]==m?'on':''}" onclick="sel=['${cat}','${m}'];draw()"><i>${sel[1]==m?'✓':''}</i><b>${dur(m)}</b>
+       ${eff(cat,m) != cat ? `<del>${p.toLocaleString()}</del>` : ''}<strong>${data.p[eff(cat,m)][1][m].toLocaleString()}</strong>
+       <small>${eff(cat,m) != cat ? '<b style="color:#b45309">⚠ ' + (am ? 'ለሪሲቨርዎ ከፍ ያለ ዋጋ' : 'Higher price for your receiver') + '</b><br>' : ''}${Math.round(data.p[eff(cat,m)][1][m]/m).toLocaleString()} ${t.birr} / ${am ? 'በወር' : 'month'}</small></button>`).join('')}</div>`;
 }
 function list(rows, t){
   return rows.map(([id,name,m,p,st,exp]) =>
@@ -76,12 +107,13 @@ function draw(){
   $('lang').innerHTML = [['en','English'],['am','አማርኛ']].map(([k,n]) =>
     `<button class="${k==lang?'on':''}" onclick="lang='${k}';draw()">${n}</button>`).join('');
   $('nav').innerHTML = t.nav.map((n,i) => `<button class="${i==tab?'on':''}" onclick="tab=${i};draw()">${n}</button>`).join('');
-  $('bar').innerHTML = tab == 0 && sel ? `<button class="big" onclick="open_(1)">${title()} ${t.buy} · ${price().toLocaleString()} ${t.birr}</button>` : '';
   if (tab == 0) $('main').innerHTML = shop(t);
   else if (tab == 1) $('main').innerHTML = list(data.o.filter(r => r[4]=='paid'), t);
   else if (tab == 2) $('main').innerHTML = list(data.o, t);
   else { $('main').innerHTML = '<div class="card"><b id="name"></b><p id="uid"></p></div>';
          $('name').textContent = u.first_name || ''; $('uid').textContent = u.id ? 'ID: ' + u.id : ''; }
+  const tabs = document.querySelector('.tabs .on'); if (tabs) tabs.scrollIntoView({block:'nearest', inline:'nearest'});
+  $('bar').innerHTML = tab == 0 && sel ? `<button class="big" onclick="open_(1)">${title()} ${t.buy} · ${price().toLocaleString()} ${t.birr}</button>` : '';
 }
 function open_(n){
   step = n; const t = T[lang];
@@ -104,7 +136,7 @@ function open_(n){
 function count(){ const n = $('serial').value.length; $('count').textContent = n ? n : ''; }
 function next(){
   const v = $('serial').value.trim();
-  if (v && !/^\d{8,20}$/.test(v)) { $('err').textContent = T[lang].badS; return; }
+  if ((v || sel[0] == 'gsk') && !/^\d{8,20}$/.test(v)) { $('err').textContent = T[lang].badS; return; }
   serial = v; open_(2);
 }
 function copy(){
@@ -124,7 +156,7 @@ function check(){
   $('go').disabled = !x;
 }
 function send(){
-  tg.sendData(JSON.stringify({p:sel[0], m:Number(sel[1]), t:extract($('txn').value), s:serial}));
+  tg.sendData(JSON.stringify({p:eff(...sel), m:Number(sel[1]), t:extract($('txn').value), s:serial}));
 }
 draw();
 </script></body></html>
